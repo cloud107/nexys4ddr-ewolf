@@ -1,5 +1,8 @@
 ENTRY(_start)
-MEMORY { ram (rwx) : ORIGIN = 0, LENGTH = 128K }
+MEMORY {
+    ram (rwx) : ORIGIN = 0, LENGTH = DEFINED(nexys_ram_bytes) ? nexys_ram_bytes : 128K
+    sprites (r) : ORIGIN = 0x11000000, LENGTH = 128K
+}
 SECTIONS {
     .text : { KEEP(*(.text.start)) *(.text .text.*) } > ram
     .rodata : { *(.rodata .rodata.* .srodata .srodata.* .romchunk) } > ram
@@ -11,5 +14,7 @@ SECTIONS {
         . = ALIGN(4);
         bss_end = .;
     } > ram
-    ASSERT(. <= 0x1f000, "Firmware leaves less than 4 KiB for stack")
+    ASSERT(. <= ORIGIN(ram) + LENGTH(ram) - 4K, "Firmware leaves less than 4 KiB for stack")
+    .sprite_rom : { *(.sprite_rom) } > sprites
+    ASSERT(SIZEOF(.sprite_rom) <= 128K, "Sprite ROM exceeds its window")
 }

@@ -1,8 +1,16 @@
 # Nexys 4 DDR FPS
 
-在 Digilent Nexys 4 DDR（Artix-7 100T）上运行的第一人称游戏。工程用
-PicoRV32 运行 ewolf3d 引擎，当前有三张关卡、VGA 输出和键盘控制。
-在 macOS 或 Linux 上就能完成改关、构建和烧录。
+在 Digilent Nexys 4 DDR（Artix-7 100T）上用 PicoRV32 和 ewolf3d 运行
+原版 Wolfenstein 3D Shareware 1.4 的关卡（E1，9 个常规关和 1 个隐藏关）。
+这是原版数据的移植，不运行 DOS EXE；不提供原版数据也可以构建下文的三关自制演示。
+
+**推荐上板版：576×288 硬件加速。** VGA 输出仍为 640×480，保留原版风格配色、
+状态栏和头像，不加准心。E1M1 出生点静止和固定转向的短测中位数均为 29.76 FPS。
+
+- [原版数据准备、576×288 构建与烧录](vga/room/ewolf/README.md#recommended-576288-hardware-accelerated-build)
+- [Windows 键鼠控制](vga/room/ewolf/README.md#windows-keyboard-and-mouse) · [音效与背景音乐](vga/room/ewolf/README.md#windows-sound-effects)
+
+下文的改关示例针对自制演示，不修改原版 WL1 关卡。
 
 ## 1. 克隆和准备工具
 
@@ -58,8 +66,8 @@ export PATH="$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH"
 | 控制、画面输出、关卡切换 | [platform.c](vga/room/ewolf/platform.c) |
 | FPGA 顶层、键盘和串口 | [vga/room](vga/room) |
 
-构建时会从 GitHub 下载固定版本的 ewolf3d。对上游引擎的适配在
-`generate_assets.py` 里生成，直接改 `build/generated/` 中的文件会在下次构建时被覆盖。
+构建时会从 GitHub 下载固定版本的 ewolf3d。[adapt_engine.py](vga/room/ewolf/adapt_engine.py)
+负责引擎适配，`generate_assets.py` 生成演示资源。直接修改 `build/generated/` 会在下次构建时被覆盖。
 
 ## 3. 构建、上板和验证
 

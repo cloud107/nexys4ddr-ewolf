@@ -5,7 +5,21 @@ export PATH="$OPENXC7_ROOT/bin:$PATH"
 hardware="$(cd "$(dirname "$0")" && pwd)"
 part=xc7a100tcsg324-1
 db="$OPENXC7_ROOT/share/nextpnr/external/prjxray-db/artix7"
-yosys -Q -l build/synth.log -p "read_verilog $hardware/picorv32.v $hardware/keyboard.v $hardware/serial_keys.v $hardware/room.v; chparam -set RAM_ADDRESS_BITS $1 room; synth_xilinx -arch xc7 -top room; write_json build/room.json"
+ram_params="chparam -set RAM_ADDRESS_BITS $1"
+if [[ $# -ge 3 ]]; then
+    ram_params+=" -set RAM_BYTES $3"
+fi
+if [[ ${4:-0} =~ ^([1-9]|1[0123])$ ]]; then
+    ram_params+=" -set INDEXED_VIEW $4"
+fi
+if [[ ${5:-0} == 1 ]]; then ram_params+=" -set WALL_HW 1"; fi
+if [[ ${6:-0} == 8192 ]]; then ram_params+=" -set RAM_TAIL_BYTES 8192"; fi
+if [[ ${7:-0} =~ ^([1-9]|[12][0-9]|3[012])$ ]]; then ram_params+=" -set SPRITE_ROM_BANKS $7"; fi
+# Optional workaround for synthesis crashes in wide-LUT mapping.
+synth_flags=
+if [[ ${EWOLF_NARROW_LUTS:-0} == 1 ]]; then synth_flags=-nowidelut; fi
+rm -f "build/$2.bit"
+yosys -Q -l build/synth.log -p "read_verilog \"$hardware/picorv32.v\" \"$hardware/keyboard.v\" \"$hardware/serial_keys.v\" \"$hardware/room.v\"; $ram_params room; synth_xilinx -arch xc7 -top room $synth_flags; write_json build/room.json"
 nextpnr-xilinx --device "$part" --freq 100 --json build/room.json \
     -o xdc="$hardware/room.xdc" -o fasm=build/room.fasm --report build/report.json
 # PS/2 is open drain. Replace the pull setting on F4 and B2 because
